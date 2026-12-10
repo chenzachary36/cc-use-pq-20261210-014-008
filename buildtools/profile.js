@@ -51,7 +51,7 @@ async function capture(page,from) {
     };
   },from);
 }
-export async function instrument(browser,mobile=false) {
+export async function instrument(browser,mobile=false,throttle=false) {
   const context=await browser.newContext({
     viewport:mobile ? { width:390,height:844 }:{ width:1280,height:900 },
     deviceScaleFactor:1,hasTouch:mobile,isMobile:mobile,acceptDownloads:true,
@@ -61,7 +61,7 @@ export async function instrument(browser,mobile=false) {
   page.setDefaultTimeout(12000);
   const cdp=await context.newCDPSession(page);
   for (const name of ['Network.enable','Performance.enable','Network.clearBrowserCache']) await cdp.send(name);
-  if (mobile) {
+  if (mobile || throttle) {
     await cdp.send('Network.emulateNetworkConditions',{
       offline:false,latency:80,downloadThroughput:240000,uploadThroughput:100000,
     });

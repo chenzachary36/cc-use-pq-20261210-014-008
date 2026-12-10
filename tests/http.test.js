@@ -44,7 +44,7 @@ test('公开入口处理名额、岗位、关闭、冻结复盘的完整交错',
   const read=await expect(await send('/api/visitor?id=T0001',{ headers:{ 'X-Visit-Proof':base.proof } }),200);
   assert.equal(read.phase,'held');
   assert.equal(read.proof,undefined);
-  const entered={ action:'admit',id:create.id,station:'entry',people:4,minute:510,sequence:1,note:'现场实际进入' };
+  const entered={ action:'admit',id:create.id,station:'entry',desk:'east',people:4,minute:510,sequence:1,note:'现场实际进入' };
   const done=await expect(await send('/api/operate',post(entered,'http-operation-two')),201);
   assert.equal(done.sequence,2);
   const replay=await expect(await send('/api/operate',post(entered,'http-operation-two')),200);

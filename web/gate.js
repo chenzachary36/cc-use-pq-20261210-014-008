@@ -42,12 +42,17 @@ export async function gate(root,mode,signal) {
         chosen=item.id;
         editor.replaceChildren(gateForm(item,data,mode,sender.run));
       });
+      if (mode === 'return') {
+        return [item.id,item.contact,item.title,item.people,item.admissionDeskTitle,
+          clock(item.admitted),select];
+      }
       return [item.id,item.contact,item.title,item.people,item.readiness.reason,
-        mode === 'entry' ? clock(item.window.last):clock(item.admitted),select];
+        clock(item.window.last),select];
     });
     region.replaceChildren(el('p',{},'现场时钟 '+clock(data.minute)+' · 第 '+data.sequence+' 版'),
       items.length ? table(mode === 'entry' ? '待入场团队':'待归还团队',
-        ['预约号','简称','步道','人数','状态',mode === 'entry' ? '最晚入场':'入场时点','办理'],candidates)
+        mode === 'entry' ? ['预约号','简称','步道','人数','状态','最晚入场','办理']
+          : ['预约号','简称','步道','人数','入场岗位','入场时点','办理'],candidates)
         : status('当前没有待办团队。'));
     const current=items.find(item => item.id === chosen);
     editor.replaceChildren(current ? gateForm(current,data,mode,sender.run):null);

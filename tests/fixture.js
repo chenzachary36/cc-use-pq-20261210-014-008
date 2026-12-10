@@ -19,7 +19,7 @@ export function scenario() {
     return result.id;
   }
   function admit(id,minute,people=snapshot.groups[id].people) {
-    return step('admit',{ id,minute,people,station:'entry',note:'现场人数核实' });
+    return step('admit',{ id,minute,people,station:'entry',desk:snapshot.groups[id].desk,note:'现场人数核实' });
   }
   function returned(id,minute,reason='normal') {
     return step('return',{ id,minute,people:snapshot.groups[id].people,station:'return',note:'全员归还确认',reason });

@@ -15,6 +15,11 @@ export const routes = {
     slots:[{ id:'early',start:480,end:570,last:525 },{ id:'late',start:630,end:750,last:690 }],
   },
 };
+// 同级入场核验工作台；交接只在两台授权入场台之间发生。
+export const entryDesks={
+  east:{ id:'east',title:'东入场台' },
+  west:{ id:'west',title:'西入场台' },
+};
 export const labels={ held:'预约有效',inside:'在途',returned:'已归还',cancelled:'已取消',expired:'预约过期' };
 export function schedule() {
   return Object.entries(routes).map(([id,route]) => ({
@@ -23,4 +28,8 @@ export function schedule() {
 }
 export function slotOf(route,slot) {
   return routes[route]?.slots.find(row => row.id === slot);
+}
+export const deskTitle=id => entryDesks[id]?.title ?? id;
+export function deskOf(id) {
+  return entryDesks[id] ?? null;
 }

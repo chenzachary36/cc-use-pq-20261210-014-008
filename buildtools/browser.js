@@ -53,7 +53,10 @@ async function admit(entrance,origin) {
   await entrance.step('现场打开入场核验',async page => {
     await page.goto(origin+'/entry');
     await ready(page,1);
-    await action(page,'办理 T0001').click();
+    await action(page,'打开授权待办').click();
+    await ready(page,2);
+    await action(page,'办理 T0001').click().catch(() => {});
+    await action(page,'核验 T0001').click();
     await page.getByLabel('办理分钟').fill('510');
     await page.getByLabel('现场人数').fill('3');
     await page.getByLabel('现场说明').fill('现场核对');
@@ -61,22 +64,22 @@ async function admit(entrance,origin) {
     await page.getByRole('alert').filter({ hasText:'现场人数与预约不一致' }).waitFor();
     await page.getByLabel('现场人数').fill('4');
     await action(page,'确认入场').click();
-    await ready(page,2);
-    await page.getByText('当前没有待办团队。').waitFor();
+    await ready(page,3);
+    await page.getByText('当前没有由本台负责的待入场团队。').waitFor();
   },true);
 }
 async function closure(ops,origin) {
   await ops.step('关闭后仍需核对在途',async page => {
     await page.goto(origin+'/control');
-    await ready(page,2);
+    await ready(page,3);
     await page.getByLabel('步道',{ exact:true }).selectOption('ridge');
     await page.getByLabel('调整依据').fill('合成天气提示');
     await page.getByLabel('操作分钟').fill('520');
     await action(page,'发布开放说明').click();
-    await ready(page,3);
+    await ready(page,4);
     await page.getByLabel('推进分钟').fill('670');
     await action(page,'推进现场时钟').click();
-    await ready(page,4);
+    await ready(page,5);
   },true);
   await ops.step('打开未归还和时间曲线',async page => {
     await action(page,'核对尚未归还团队').click();
@@ -89,13 +92,13 @@ async function closure(ops,origin) {
 async function returned(exit,origin) {
   await exit.step('关闭步道仍可确认全员归还',async page => {
     await page.goto(origin+'/return');
-    await ready(page,4);
+    await ready(page,5);
     await action(page,'办理 T0001').click();
     await page.getByLabel('归还情形').selectOption('early');
     await page.getByLabel('现场说明').fill('全员按现场要求折返归还');
     await page.getByLabel('办理分钟').fill('675');
     await action(page,'确认归还').click();
-    await ready(page,5);
+    await ready(page,6);
     await page.getByText('当前没有待办团队。').waitFor();
   },true);
 }
@@ -113,13 +116,13 @@ async function finishAudit(ops,origin) {
     const pieces=[];
     for await (const portion of await download.createReadStream()) pieces.push(portion);
     csv=Buffer.concat(pieces).toString();
-    assert.ok(csv.includes('"4","演练分钟","670"'));
+    assert.ok(csv.includes('"5","演练分钟","670"'),csv.slice(0,200));
     await action(page,'刷新当班记录').click();
-    await ready(page,5);
+    await ready(page,6);
     await action(page,'翻阅当班原据').click();
     await page.getByRole('table',{ name:'现场原据' }).getByText('归还',{ exact:true }).waitFor();
   });
-  const frozen=await get(origin,'report?version=4');
+  const frozen=await get(origin,'report?version=5');
   const current=await get(origin,'report');
   const check=await get(origin,'reconcile?route=ridge');
   assert.equal(frozen.totals.inside,4);
@@ -144,14 +147,14 @@ async function run(browser,mode) {
     await closure(ops,base);
     await visitor.step('住户核对关闭告知',async page => {
       await action(page,'刷新预约状态').click();
-      await ready(page,4);
+      await ready(page,5);
       await heading(page,'在途').waitFor();
       await page.getByText('步道暂缓开放。合成天气提示').waitFor();
     });
     await returned(exit,base);
     await visitor.step('重新打开原凭证',async page => {
       await page.reload();
-      await ready(page,5);
+      await ready(page,6);
       await heading(page,'已归还').waitFor();
     },true);
     const result=await finishAudit(ops,base);

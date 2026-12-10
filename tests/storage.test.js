@@ -55,9 +55,9 @@ test('两个现场连接争用最后两席，失效的预约及未通过校验�
     assert.equal(valid.receipt.id,'T0002');
     assert.equal(overview(first.latest()).totals.held,8);
     assert.equal(first.at(1).next,2);
-    first.accept('test-operation-three',{ action:'admit',station:'entry',id:'T0001',
+    first.accept('test-operation-three',{ action:'admit',station:'entry',desk:'east',id:'T0001',
       minute:510,sequence:2,people:6,note:'核验完成' });
-    assert.throws(() => other.accept('test-operation-four',{ action:'admit',station:'entry',id:'T0002',
+    assert.throws(() => other.accept('test-operation-four',{ action:'admit',station:'entry',desk:'east',id:'T0002',
       minute:510,sequence:2,people:2,note:'核验完成' }),{ code:'stale' });
     assert.equal(other.latest().sequence,3);
     assert.equal(overview(other.latest()).totals.inside,6);

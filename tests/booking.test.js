@@ -79,7 +79,7 @@ test('分时开端与最晚放行包含边界，过期不误报在途',() => {
   const session=scenario();
   const first=session.reserve();
   const second=session.reserve();
-  session.reject('admit',{ id:first,station:'entry',people:2,note:'太早',minute:509 },'window',409);
+  session.reject('admit',{ id:first,station:'entry',desk:'east',people:2,note:'太早',minute:509 },'window',409);
   session.admit(first,570);
   session.tick(571);
   assert.equal(nextStatus(session.state().groups[second],571),'expired');
@@ -99,7 +99,7 @@ test('上一场未归还的现场人数进入后一场容量约束',() => {
   assert.deepEqual(headcount(session.state(),'ridge','late'),{ waiting:4,onTrail:6,remaining:0 });
   const latest=home(session.state()).routes.find(row => row.id === 'ridge').slots[1];
   assert.equal(latest.remaining,0);
-  session.reject('admit',{ id:later,station:'entry',people:4,note:'仍有人没出',minute:720 },'capacity',409);
+  session.reject('admit',{ id:later,station:'entry',desk:'east',people:4,note:'仍有人没出',minute:720 },'capacity',409);
   assert.equal(session.state().minute,510);
   session.tick(720);
   assert.equal(desk(session.state(),'entry').eligible[0].readiness.reason,'等候现场归还');
@@ -119,7 +119,7 @@ test('关闭后阻止预约和入场，既有在途可办归还，重开恢复�
   assert.equal(visitor(session.state(),active,session.proof(active)).closed,true);
   assert.equal(visitor(session.state(),next,session.proof(next)).phase,'held');
   assert.equal(desk(session.state(),'entry').eligible[0].readiness.reason,'当前关闭');
-  session.reject('admit',{ id:next,station:'entry',people:3,note:'等待中',minute:521 },'closure');
+  session.reject('admit',{ id:next,station:'entry',desk:'east',people:3,note:'等待中',minute:521 },'closure');
   session.reject('reserve',{ route:'ridge',slot:'early',people:1,youngest:20,confirmed:true,
     contact:'临时团',proof:'valid-visitor-token',minute:521 },'closure');
   session.returned(active,522,'early');
@@ -133,9 +133,9 @@ test('关闭后阻止预约和入场，既有在途可办归还，重开恢复�
 test('回执明确岗位及现场总数，不允许错误岗位或部分归还造成错误闭环',() => {
   const session=scenario();
   const id=session.reserve('fern','early',4);
-  session.reject('admit',{ id,station:'return',people:4,note:'岗位不符',minute:480 },'station',403);
-  session.reject('admit',{ id,station:'entry',people:3,note:'人数不符',minute:480 },'count');
-  session.reject('admit',{ id,station:'entry',people:4,note:'',minute:480 },'text');
+  session.reject('admit',{ id,station:'return',desk:'east',people:4,note:'岗位不符',minute:480 },'station',403);
+  session.reject('admit',{ id,station:'entry',desk:'east',people:3,note:'人数不符',minute:480 },'count');
+  session.reject('admit',{ id,station:'entry',desk:'east',people:4,note:'',minute:480 },'text');
   session.admit(id,480);
   session.reject('return',{ id,station:'entry',people:4,note:'岗位不符',reason:'early',minute:491 },'station');
   session.reject('return',{ id,station:'return',people:3,note:'部分回来',reason:'early',minute:491 },'count');
@@ -144,14 +144,14 @@ test('回执明确岗位及现场总数，不允许错误岗位或部分归还�
   session.returned(id,492);
   assert.equal(session.state().groups[id].phase,'returned');
   session.reject('return',{ id,station:'return',people:4,note:'已经办过',reason:'normal',minute:493 },'phase');
-  session.reject('admit',{ id,station:'entry',people:4,note:'已经办过',minute:493 },'phase');
+  session.reject('admit',{ id,station:'entry',desk:'east',people:4,note:'已经办过',minute:493 },'phase');
 });
 
 test('更新在克隆状态办理, 冲突和无效时钟不污染已冻结内容',() => {
   const session=scenario();
   const id=session.reserve();
   const old=session.state();
-  const request=session.body('admit',{ id,station:'entry',people:2,note:'核验',minute:510 });
+  const request=session.body('admit',{ id,station:'entry',desk:'east',people:2,note:'核验',minute:510 });
   const applied=transition(old,request);
   assert.equal(old.groups[id].phase,'held');
   assert.equal(old.events.length,1);
